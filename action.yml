@@ -109,7 +109,13 @@ runs:
       shell: bash
 
     - name: rustup default ${{steps.parse.outputs.toolchain}}
-      run: rustup default "$toolchain" --force-non-host
+      run: |
+        # Older rustup supports --force-non-host on install but not on default.
+        if [[ $(rustup default --help) == *--force-non-host* ]]; then
+          rustup default "$toolchain" --force-non-host
+        else
+          rustup default "$toolchain"
+        fi
       env:
         toolchain: ${{steps.parse.outputs.toolchain}}
       shell: bash
